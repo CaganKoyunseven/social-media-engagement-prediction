@@ -1,0 +1,156 @@
+"""Project-wide constants: seed, columns, allowed values and generation parameters."""
+
+from pathlib import Path
+
+SEED = 42
+N_POSTS = 1500
+
+CLASS_ORDER = ["Low", "Medium", "High"]
+
+# Fixed business thresholds on the weighted engagement rate (%), see calibrate_thresholds().
+LOW_MEDIUM_THRESHOLD = 5.0
+MEDIUM_HIGH_THRESHOLD = 9.1
+CALIBRATION_ROWS = 100_000
+CALIBRATION_SEED = 2026
+CALIBRATION_PERCENTILES = (40, 75)
+
+COMMENT_WEIGHT = 2
+SHARE_WEIGHT = 3
+
+ID_COLUMN = "post_id"
+GIVEN_FEATURES = ["content_type", "time_posted", "follower_count"]
+EXTRA_FEATURES = ["day_of_week", "hashtag_count", "caption_length", "account_category"]
+OUTCOME_COLUMNS = ["likes", "comments", "shares", "engagement_rate"]
+LABEL_COLUMN = "engagement_level"
+COLUMNS = [ID_COLUMN, *GIVEN_FEATURES, *EXTRA_FEATURES, *OUTCOME_COLUMNS, LABEL_COLUMN]
+
+ALLOWED_VALUES = {
+    "content_type": ["Image", "Video", "Carousel", "Text"],
+    "day_of_week": [
+        "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+    ],
+    "account_category": ["Fashion", "Food", "Tech", "Travel", "Fitness", "Entertainment"],
+}
+MAX_HASHTAGS = 30
+MAX_CAPTION_LENGTH = 2200
+
+DEFAULT_DATA_PATH = Path("data") / "social_media_engagement_dataset.xlsx"
+RAW_SHEET = "dataset_raw"
+MAX_COLUMN_WIDTH = 60
+EMPTY_APP_PROPERTIES = (
+    '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/'
+    'extended-properties"/>'
+)
+
+GENERATION_PARAMS = {
+    "account_category_probs": {
+        "Fashion": 0.20, "Food": 0.18, "Tech": 0.15, "Travel": 0.15,
+        "Fitness": 0.14, "Entertainment": 0.18,
+    },
+    "content_type_probs": {"Image": 0.35, "Video": 0.30, "Carousel": 0.20, "Text": 0.15},
+    "log10_followers": {"mean": 3.8, "std": 0.75, "clip": [2.0, 6.7]},
+    "posting_hour": {"peak_share": 0.70, "mean": 15.0, "std": 4.5},
+    "hashtag_poisson_mean": {"text": 2.0, "other": 7.0},
+    "caption_text": {"mean": 600.0, "std": 250.0, "min": 80},
+    "caption_other": {"median": 150.0, "sigma": 0.8},
+    "base_like_rate": 0.03,
+    "follower_slope": -0.35,
+    "content_effect": {"Video": 0.40, "Carousel": 0.25, "Image": 0.0, "Text": -0.45},
+    "hour_peaks": {
+        "midday": {"hour": 12.5, "width": 1.5, "height": 0.30},
+        "evening": {"hour": 20.0, "width": 2.0, "height": 0.45},
+    },
+    "night": {"start": 1.0, "end": 5.0, "effect": -0.35},
+    "day_effect": {
+        "Monday": -0.08, "Tuesday": 0.0, "Wednesday": 0.0, "Thursday": 0.0,
+        "Friday": 0.05, "Saturday": 0.12, "Sunday": 0.10,
+    },
+    "hashtag_effect": {"peak": 0.25, "curvature": 0.006, "optimum": 9, "floor": -0.35},
+    "caption_effect": {
+        "long_threshold": 1000, "long_penalty": -0.20,
+        "ideal_min": 50, "ideal_max": 300, "ideal_bonus": 0.05,
+    },
+    "interactions": {
+        "Entertainment x Video": 0.30, "Food x Image": 0.20, "Travel x Carousel": 0.25,
+        "Fashion x Carousel": 0.20, "Tech x Text": 0.30, "Fitness x Video": 0.20,
+    },
+    "sigma": 0.40,
+    "comment_ratio": {"Image": 0.025, "Video": 0.030, "Carousel": 0.040, "Text": 0.060},
+    "share_ratio": {"Image": 0.010, "Video": 0.040, "Carousel": 0.025, "Text": 0.020},
+    "outcome_noise_sigma": 0.3,
+    "noise": {
+        "missing": {
+            "content_type": 0.03, "time_posted": 0.03, "follower_count": 0.03,
+            "day_of_week": 0.02, "hashtag_count": 0.04, "caption_length": 0.04,
+            "account_category": 0.03,
+        },
+        "category_variants": {
+            "content_type": 0.05, "account_category": 0.04, "day_of_week": 0.04,
+        },
+        "time_short_hour": 0.02,
+        "time_dotted": 0.01,
+        "time_invalid": 0.005,
+        "invalid_times": ["25:70", "abc"],
+        "invalid_hashtag": 0.005,
+        "invalid_hashtag_values": [-1, 45],
+        "invalid_caption": 0.003,
+        "invalid_caption_value": 2500,
+        "outlier_rows": 0.005,
+        "outlier_log10_followers": [6.7, 7.3],
+        "missing_labels": 5,
+        "duplicate_rows": 0.01,
+    },
+}
+
+# Raw spellings of content types used for the "inconsistent category" noise, per true value.
+CONTENT_TYPE_VARIANTS = {
+    "Video": ["video", "VIDEO", " Video ", "Reel"],
+    "Image": ["Photo", "image"],
+    "Carousel": ["carousel"],
+    "Text": ["TEXT"],
+}
+
+PARAMETER_DESCRIPTIONS = {
+    "account_category_probs": "Sampling probability of each account niche",
+    "content_type_probs": "Sampling probability of each content type",
+    "log10_followers": "Normal distribution of log10(followers), clipped",
+    "posting_hour": "Share of posts drawn around the afternoon peak; the rest are uniform",
+    "hashtag_poisson_mean": "Poisson mean of the hashtag count for text and other posts",
+    "caption_text": "Caption length of text posts (normal distribution)",
+    "caption_other": "Caption length of other posts (log-normal distribution)",
+    "base_like_rate": "Like rate before any effect is applied",
+    "follower_slope": "Log like rate change per unit of log10(followers)",
+    "content_effect": "Additive log like rate effect of the content type",
+    "hour_peaks": "Gaussian bumps of the log like rate around the busy hours",
+    "night": "Penalty for posting during the night",
+    "day_effect": "Additive effect of the posting day",
+    "hashtag_effect": "Inverted-U effect of the hashtag count",
+    "caption_effect": "Caption length effect for non-text posts",
+    "interactions": "Extra effect of specific niche and content type pairs",
+    "sigma": "Standard deviation of the unexplained noise in the log like rate",
+    "comment_ratio": "Expected comments per like",
+    "share_ratio": "Expected shares per like",
+    "outcome_noise_sigma": "Log-normal noise applied to the comment and share ratios",
+    "noise": "Data quality problems injected after the labels are computed",
+}
+
+# One row per column: name, type, role, description, allowed values.
+DATA_DICTIONARY = [
+    ("post_id", "text", "ID", "Unique post identifier", "P00001, P00002, ..."),
+    ("content_type", "category", "given feature", "Format of the post",
+     "Image, Video, Carousel, Text"),
+    ("time_posted", "text", "given feature", "Local time of posting", "00:00 - 23:59 (HH:MM)"),
+    ("follower_count", "integer", "given feature", "Followers of the account", ">= 1"),
+    ("day_of_week", "category", "extra feature", "Day of posting", "Monday - Sunday"),
+    ("hashtag_count", "integer", "extra feature", "Number of hashtags", "0 - 30"),
+    ("caption_length", "integer", "extra feature", "Caption length in characters", "0 - 2200"),
+    ("account_category", "category", "extra feature", "Niche of the account",
+     "Fashion, Food, Tech, Travel, Fitness, Entertainment"),
+    ("likes", "integer", "outcome (excluded)", "Likes received", ">= 0"),
+    ("comments", "integer", "outcome (excluded)", "Comments received", ">= 0"),
+    ("shares", "integer", "outcome (excluded)", "Shares received", ">= 0"),
+    ("engagement_rate", "decimal", "outcome (excluded)",
+     "100 * (likes + 2*comments + 3*shares) / follower_count", ">= 0 (percent)"),
+    ("engagement_level", "category", "label", "Engagement level derived from the rate",
+     "Low, Medium, High"),
+]
