@@ -1,0 +1,21 @@
+# Python / environment
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated or course-specific (not part of the public project)
+*.ipynb
+data/
+outputs/tables/
+submission/
+tools/
+docs/
