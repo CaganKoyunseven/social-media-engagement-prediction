@@ -8,8 +8,8 @@ N_POSTS = 1500
 CLASS_ORDER = ["Low", "Medium", "High"]
 
 # Fixed business thresholds on the weighted engagement rate (%), see calibrate_thresholds().
-LOW_MEDIUM_THRESHOLD = 5.0
-MEDIUM_HIGH_THRESHOLD = 9.1
+LOW_MEDIUM_THRESHOLD = 5.4
+MEDIUM_HIGH_THRESHOLD = 9.0
 CALIBRATION_ROWS = 100_000
 CALIBRATION_SEED = 2026
 CALIBRATION_PERCENTILES = (40, 75)
@@ -62,6 +62,48 @@ TEST_SIZE = 0.30
 SCALER_NAMES = ["standard", "minmax"]
 SCALER_PARAM = "preprocess__numeric__scaler"
 
+BASELINE_MODEL = "Dummy"
+MODEL_NAMES = [BASELINE_MODEL, "Logistic Regression", "KNN", "SVM", "Random Forest"]
+CV_FOLDS = 5
+CV_SCORING = "f1_macro"
+LOGISTIC_MAX_ITER = 2000
+
+# Hyperparameter grids; "scaler" values are names that make_scaler() understands.
+MODEL_GRIDS = {
+    "Dummy": {},
+    "Logistic Regression": {
+        "C": [0.01, 0.1, 1, 10, 100],
+        "class_weight": [None, "balanced"],
+        "scaler": SCALER_NAMES,
+    },
+    "KNN": {
+        "n_neighbors": [3, 5, 7, 11, 15, 21, 31],
+        "weights": ["uniform", "distance"],
+        "p": [1, 2],
+        "scaler": SCALER_NAMES,
+    },
+    "SVM": {
+        "C": [0.1, 1, 10, 100],
+        "gamma": ["scale", 0.01, 0.1, 1],
+        "class_weight": [None, "balanced"],
+        "scaler": SCALER_NAMES,
+    },
+    "Random Forest": {
+        "n_estimators": [100, 300],
+        "max_depth": [None, 8, 16],
+        "min_samples_leaf": [1, 3, 5],
+        "max_features": ["sqrt", 0.5],
+    },
+}
+# Reduced grids for quick runs and tests.
+FAST_MODEL_GRIDS = {
+    "Dummy": {},
+    "Logistic Regression": {"C": [0.1, 1, 10], "scaler": ["standard"]},
+    "KNN": {"n_neighbors": [7, 15], "weights": ["distance"], "scaler": ["standard"]},
+    "SVM": {"C": [1, 10], "gamma": ["scale", 0.01], "scaler": ["standard"]},
+    "Random Forest": {"n_estimators": [100], "max_depth": [None, 8], "min_samples_leaf": [3]},
+}
+
 DEFAULT_DATA_PATH = Path("data") / "social_media_engagement_dataset.xlsx"
 RAW_SHEET = "dataset_raw"
 MAX_COLUMN_WIDTH = 60
@@ -78,6 +120,8 @@ PRIMARY_COLOR = "#257de0"
 SEQUENTIAL_COLORS = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]
 SURFACE_COLOR = "#ffffff"
 GRID_COLOR = "#e7e7e7"
+# Two categorical colors for side-by-side comparisons.
+COMPARISON_COLORS = ["#257de0", "#f47230"]
 
 GENERATION_PARAMS = {
     "account_category_probs": {
@@ -108,10 +152,10 @@ GENERATION_PARAMS = {
         "ideal_min": 50, "ideal_max": 300, "ideal_bonus": 0.05,
     },
     "interactions": {
-        "Entertainment x Video": 0.30, "Food x Image": 0.20, "Travel x Carousel": 0.25,
-        "Fashion x Carousel": 0.20, "Tech x Text": 0.30, "Fitness x Video": 0.20,
+        "Entertainment x Video": 0.60, "Food x Image": 0.40, "Travel x Carousel": 0.50,
+        "Fashion x Carousel": 0.40, "Tech x Text": 0.60, "Fitness x Video": 0.40,
     },
-    "sigma": 0.40,
+    "sigma": 0.10,
     "comment_ratio": {"Image": 0.025, "Video": 0.030, "Carousel": 0.040, "Text": 0.060},
     "share_ratio": {"Image": 0.010, "Video": 0.040, "Carousel": 0.025, "Text": 0.020},
     "outcome_noise_sigma": 0.3,
