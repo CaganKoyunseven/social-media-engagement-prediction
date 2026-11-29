@@ -33,6 +33,34 @@ ALLOWED_VALUES = {
 }
 MAX_HASHTAGS = 30
 MAX_CAPTION_LENGTH = 2200
+HOURS_PER_DAY = 24
+
+# Accepted spellings (lower case, trimmed) of every categorical value.
+CATEGORY_ALIASES = {
+    "content_type": {"reel": "Video", "photo": "Image"},
+    "day_of_week": {day[:3].lower(): day for day in ALLOWED_VALUES["day_of_week"]},
+    "account_category": {},
+}
+CATEGORY_MAPPINGS = {
+    column: {value.lower(): value for value in values} | CATEGORY_ALIASES[column]
+    for column, values in ALLOWED_VALUES.items()
+}
+TIME_PATTERN = r"(\d{1,2})[:.](\d{2})"
+
+# Model inputs after cleaning ("post_hour" is parsed from "time_posted").
+NUMERIC_COLUMNS = ["follower_count", "hashtag_count", "caption_length"]
+FEATURE_SETS = {
+    "full": [
+        "content_type", "post_hour", "follower_count", "day_of_week",
+        "hashtag_count", "caption_length", "account_category",
+    ],
+    "base": ["content_type", "post_hour", "follower_count"],
+}
+CLEAN_COLUMNS = [*FEATURE_SETS["full"], LABEL_COLUMN]
+
+TEST_SIZE = 0.30
+SCALER_NAMES = ["standard", "minmax"]
+SCALER_PARAM = "preprocess__numeric__scaler"
 
 DEFAULT_DATA_PATH = Path("data") / "social_media_engagement_dataset.xlsx"
 RAW_SHEET = "dataset_raw"
@@ -41,6 +69,15 @@ EMPTY_APP_PROPERTIES = (
     '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/'
     'extended-properties"/>'
 )
+
+FIGURES_DIR = Path("outputs") / "figures"
+FIGURE_DPI = 200
+# One blue ramp, light to dark, because the classes are ordered.
+CLASS_COLORS = {"Low": "#84b9f3", "Medium": "#257de0", "High": "#0e3d7e"}
+PRIMARY_COLOR = "#257de0"
+SEQUENTIAL_COLORS = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]
+SURFACE_COLOR = "#ffffff"
+GRID_COLOR = "#e7e7e7"
 
 GENERATION_PARAMS = {
     "account_category_probs": {

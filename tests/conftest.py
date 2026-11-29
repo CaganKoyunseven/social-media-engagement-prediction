@@ -1,5 +1,6 @@
 """Shared fixtures: small, deterministic datasets."""
 
+import matplotlib
 import pandas as pd
 import pytest
 
@@ -7,6 +8,8 @@ from engagement.config import SEED
 from engagement.data import generate_dataset
 
 SMALL_N = 400
+
+matplotlib.use("Agg")
 
 
 @pytest.fixture(scope="session")
