@@ -13,6 +13,7 @@ from engagement.config import (
     LABEL_COLUMN,
     MAX_CAPTION_LENGTH,
     MAX_HASHTAGS,
+    MIN_FOLLOWERS,
     NUMERIC_COLUMNS,
     TIME_PATTERN,
 )
@@ -58,7 +59,7 @@ def _clean_numbers(raw: pd.DataFrame, clean: pd.DataFrame, summary: dict) -> Non
     followers = numbers["follower_count"]
     hashtags = numbers["hashtag_count"]
     captions = numbers["caption_length"]
-    clean["follower_count"] = followers.where(followers >= 1)
+    clean["follower_count"] = followers.where(followers >= MIN_FOLLOWERS)
     clean["hashtag_count"] = hashtags.where(hashtags.between(0, MAX_HASHTAGS))
     summary["captions_clipped"] = int((captions > MAX_CAPTION_LENGTH).sum())
     clean["caption_length"] = captions.where(captions >= 0).clip(upper=MAX_CAPTION_LENGTH)

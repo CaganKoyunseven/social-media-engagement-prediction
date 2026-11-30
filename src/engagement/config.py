@@ -33,6 +33,7 @@ ALLOWED_VALUES = {
 }
 MAX_HASHTAGS = 30
 MAX_CAPTION_LENGTH = 2200
+MIN_FOLLOWERS = 1
 HOURS_PER_DAY = 24
 
 # Accepted spellings (lower case, trimmed) of every categorical value.
@@ -117,6 +118,45 @@ FEATURE_LABELS = {
     "account_category": "Account category",
 }
 
+# Posts used to demonstrate prediction.
+DEMO_POSTS = [
+    {
+        "content_type": "Video", "time_posted": "20:15", "follower_count": 1200,
+        "day_of_week": "Saturday", "hashtag_count": 9, "caption_length": 140,
+        "account_category": "Entertainment",
+    },
+    {
+        "content_type": "Image", "time_posted": "12:30", "follower_count": 8500,
+        "day_of_week": "Sunday", "hashtag_count": 8, "caption_length": 220,
+        "account_category": "Food",
+    },
+    {
+        "content_type": "Carousel", "time_posted": "18:45", "follower_count": 45000,
+        "day_of_week": "Friday", "hashtag_count": 12, "caption_length": 480,
+        "account_category": "Travel",
+    },
+    {
+        "content_type": "Text", "time_posted": "09:00", "follower_count": 3000,
+        "day_of_week": "Wednesday", "hashtag_count": 2, "caption_length": 650,
+        "account_category": "Tech",
+    },
+    {
+        "content_type": "Text", "time_posted": "03:20", "follower_count": 250000,
+        "day_of_week": "Monday", "hashtag_count": 25, "caption_length": 1500,
+        "account_category": "Fashion",
+    },
+]
+# Inputs that must be refused: (what is wrong, post).
+INVALID_DEMO_POSTS = [
+    (
+        "missing follower count",
+        {key: value for key, value in DEMO_POSTS[0].items() if key != "follower_count"},
+    ),
+    ("unknown content type", DEMO_POSTS[0] | {"content_type": "Hologram"}),
+    ("impossible time", DEMO_POSTS[0] | {"time_posted": "25:70"}),
+    ("negative hashtag count", DEMO_POSTS[0] | {"hashtag_count": -3}),
+]
+
 # Time and space measurements and the scaling experiment.
 MEASUREMENT_REPEATS = 5
 SCALING_SIZES = [500, 1000, 2000, 4000, 8000, 16000]
@@ -135,7 +175,22 @@ EMPTY_APP_PROPERTIES = (
     'extended-properties"/>'
 )
 
-FIGURES_DIR = Path("outputs") / "figures"
+# Output layout; the figure, table and results names are relative to the output directory.
+OUTPUT_DIR = Path("outputs")
+FIGURES_SUBDIR = "figures"
+TABLES_SUBDIR = "tables"
+RESULTS_FILE = "results.json"
+FIGURES_DIR = OUTPUT_DIR / FIGURES_SUBDIR
+RESULT_KEYS = [
+    "meta", "cleaning", "cv", "test", "best_model", "ablation", "feature_importance",
+    "complexity", "scaling", "demo_predictions",
+]
+
+# Properties verified by the sanity checks.
+N_TRANSFORMED_FEATURES = 22
+STRATIFICATION_TOLERANCE = 0.01
+BEST_F1_RANGE = (0.72, 0.88)
+
 FIGURE_DPI = 200
 # One blue ramp, light to dark, because the classes are ordered.
 CLASS_COLORS = {"Low": "#84b9f3", "Medium": "#257de0", "High": "#0e3d7e"}

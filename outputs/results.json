@@ -1,0 +1,711 @@
+{
+  "meta": {
+    "seed": 42,
+    "fast": false,
+    "n_raw": 1523,
+    "n_clean": 1503,
+    "n_train": 1052,
+    "n_test": 451,
+    "thresholds": {
+      "low_medium": 5.4,
+      "medium_high": 9.0
+    },
+    "calibrated_thresholds": {
+      "low_medium": 5.4,
+      "medium_high": 9.0
+    },
+    "class_distribution": {
+      "Low": 0.3992015968063872,
+      "Medium": 0.36327345309381237,
+      "High": 0.2375249500998004
+    },
+    "generation_parameters": {
+      "account_category_probs": {
+        "Fashion": 0.2,
+        "Food": 0.18,
+        "Tech": 0.15,
+        "Travel": 0.15,
+        "Fitness": 0.14,
+        "Entertainment": 0.18
+      },
+      "content_type_probs": {
+        "Image": 0.35,
+        "Video": 0.3,
+        "Carousel": 0.2,
+        "Text": 0.15
+      },
+      "log10_followers": {
+        "mean": 3.8,
+        "std": 0.75,
+        "clip": [
+          2.0,
+          6.7
+        ]
+      },
+      "posting_hour": {
+        "peak_share": 0.7,
+        "mean": 15.0,
+        "std": 4.5
+      },
+      "hashtag_poisson_mean": {
+        "text": 2.0,
+        "other": 7.0
+      },
+      "caption_text": {
+        "mean": 600.0,
+        "std": 250.0,
+        "min": 80
+      },
+      "caption_other": {
+        "median": 150.0,
+        "sigma": 0.8
+      },
+      "base_like_rate": 0.03,
+      "follower_slope": -0.35,
+      "content_effect": {
+        "Video": 0.4,
+        "Carousel": 0.25,
+        "Image": 0.0,
+        "Text": -0.45
+      },
+      "hour_peaks": {
+        "midday": {
+          "hour": 12.5,
+          "width": 1.5,
+          "height": 0.3
+        },
+        "evening": {
+          "hour": 20.0,
+          "width": 2.0,
+          "height": 0.45
+        }
+      },
+      "night": {
+        "start": 1.0,
+        "end": 5.0,
+        "effect": -0.35
+      },
+      "day_effect": {
+        "Monday": -0.08,
+        "Tuesday": 0.0,
+        "Wednesday": 0.0,
+        "Thursday": 0.0,
+        "Friday": 0.05,
+        "Saturday": 0.12,
+        "Sunday": 0.1
+      },
+      "hashtag_effect": {
+        "peak": 0.25,
+        "curvature": 0.006,
+        "optimum": 9,
+        "floor": -0.35
+      },
+      "caption_effect": {
+        "long_threshold": 1000,
+        "long_penalty": -0.2,
+        "ideal_min": 50,
+        "ideal_max": 300,
+        "ideal_bonus": 0.05
+      },
+      "interactions": {
+        "Entertainment x Video": 0.6,
+        "Food x Image": 0.4,
+        "Travel x Carousel": 0.5,
+        "Fashion x Carousel": 0.4,
+        "Tech x Text": 0.6,
+        "Fitness x Video": 0.4
+      },
+      "sigma": 0.1,
+      "comment_ratio": {
+        "Image": 0.025,
+        "Video": 0.03,
+        "Carousel": 0.04,
+        "Text": 0.06
+      },
+      "share_ratio": {
+        "Image": 0.01,
+        "Video": 0.04,
+        "Carousel": 0.025,
+        "Text": 0.02
+      },
+      "outcome_noise_sigma": 0.3,
+      "noise": {
+        "missing": {
+          "content_type": 0.03,
+          "time_posted": 0.03,
+          "follower_count": 0.03,
+          "day_of_week": 0.02,
+          "hashtag_count": 0.04,
+          "caption_length": 0.04,
+          "account_category": 0.03
+        },
+        "category_variants": {
+          "content_type": 0.05,
+          "account_category": 0.04,
+          "day_of_week": 0.04
+        },
+        "time_short_hour": 0.02,
+        "time_dotted": 0.01,
+        "time_invalid": 0.005,
+        "invalid_times": [
+          "25:70",
+          "abc"
+        ],
+        "invalid_hashtag": 0.005,
+        "invalid_hashtag_values": [
+          -1,
+          45
+        ],
+        "invalid_caption": 0.003,
+        "invalid_caption_value": 2500,
+        "outlier_rows": 0.005,
+        "outlier_log10_followers": [
+          6.7,
+          7.3
+        ],
+        "missing_labels": 5,
+        "duplicate_rows": 0.01
+      }
+    },
+    "versions": {
+      "python": "3.12.3",
+      "sklearn": "1.9.1",
+      "pandas": "3.1.1",
+      "numpy": "2.5.5"
+    }
+  },
+  "cleaning": {
+    "rows_before": 1523,
+    "missing_before": {
+      "post_id": 0,
+      "content_type": 45,
+      "time_posted": 45,
+      "follower_count": 46,
+      "day_of_week": 32,
+      "hashtag_count": 61,
+      "caption_length": 60,
+      "account_category": 45,
+      "likes": 0,
+      "comments": 0,
+      "shares": 0,
+      "engagement_rate": 0,
+      "engagement_level": 5
+    },
+    "categories_normalized": {
+      "content_type": 72,
+      "day_of_week": 59,
+      "account_category": 58
+    },
+    "invalid_values": {
+      "content_type": 0,
+      "day_of_week": 0,
+      "account_category": 0,
+      "follower_count": 0,
+      "hashtag_count": 7,
+      "caption_length": 0,
+      "time_posted": 7
+    },
+    "duplicates_removed": 15,
+    "missing_label_dropped": 5,
+    "rows_after": 1503,
+    "captions_clipped": 4,
+    "missing_after_cleaning": {
+      "content_type": 45,
+      "post_hour": 52,
+      "follower_count": 43,
+      "day_of_week": 30,
+      "hashtag_count": 67,
+      "caption_length": 59,
+      "account_category": 45,
+      "engagement_level": 0
+    }
+  },
+  "cv": {
+    "Dummy": {
+      "best_params": {},
+      "cv_f1_macro_mean": 0.1902179176755448,
+      "cv_f1_macro_std": 0.00031631828801073375,
+      "train_f1_macro_mean": 0.19021742423040364,
+      "tuning_time_s": 2.380181972999935
+    },
+    "Logistic Regression": {
+      "best_params": {
+        "C": 100,
+        "class_weight": null,
+        "scaler": "minmax"
+      },
+      "cv_f1_macro_mean": 0.6848370102870116,
+      "cv_f1_macro_std": 0.013724488508644182,
+      "train_f1_macro_mean": 0.7100518985540096,
+      "tuning_time_s": 2.858988798999917
+    },
+    "KNN": {
+      "best_params": {
+        "n_neighbors": 15,
+        "p": 2,
+        "weights": "distance",
+        "scaler": "standard"
+      },
+      "cv_f1_macro_mean": 0.7274193126607253,
+      "cv_f1_macro_std": 0.01576060303920337,
+      "train_f1_macro_mean": 1.0,
+      "tuning_time_s": 2.8097084210000958
+    },
+    "SVM": {
+      "best_params": {
+        "C": 10,
+        "class_weight": null,
+        "gamma": 0.1,
+        "scaler": "minmax"
+      },
+      "cv_f1_macro_mean": 0.7550835285645956,
+      "cv_f1_macro_std": 0.022705498071071528,
+      "train_f1_macro_mean": 0.8718166410055848,
+      "tuning_time_s": 5.625242287999981
+    },
+    "Random Forest": {
+      "best_params": {
+        "max_depth": null,
+        "max_features": 0.5,
+        "min_samples_leaf": 1,
+        "n_estimators": 100
+      },
+      "cv_f1_macro_mean": 0.749220540604089,
+      "cv_f1_macro_std": 0.016792429979029466,
+      "train_f1_macro_mean": 1.0,
+      "tuning_time_s": 13.24240520100011
+    }
+  },
+  "test": {
+    "Dummy": {
+      "accuracy": 0.3991130820399113,
+      "f1_macro": 0.1901743264659271,
+      "f1_weighted": 0.22770318468204132,
+      "precision_macro": 0.13303769401330376,
+      "recall_macro": 0.3333333333333333,
+      "severe_error_rate": 0.23725055432372505,
+      "per_class": {
+        "Low": {
+          "precision": 0.3991130820399113,
+          "recall": 1.0,
+          "f1": 0.5705229793977813,
+          "support": 180
+        },
+        "Medium": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 164
+        },
+        "High": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 107
+        }
+      }
+    },
+    "Logistic Regression": {
+      "accuracy": 0.7139689578713969,
+      "f1_macro": 0.705896531452087,
+      "f1_weighted": 0.7113942757032188,
+      "precision_macro": 0.7136207505159118,
+      "recall_macro": 0.7017193053550473,
+      "severe_error_rate": 0.015521064301552107,
+      "per_class": {
+        "Low": {
+          "precision": 0.7676767676767676,
+          "recall": 0.8444444444444444,
+          "f1": 0.8042328042328042,
+          "support": 180
+        },
+        "Medium": {
+          "precision": 0.63125,
+          "recall": 0.6158536585365854,
+          "f1": 0.6234567901234568,
+          "support": 164
+        },
+        "High": {
+          "precision": 0.7419354838709677,
+          "recall": 0.6448598130841121,
+          "f1": 0.69,
+          "support": 107
+        }
+      }
+    },
+    "KNN": {
+      "accuracy": 0.7184035476718403,
+      "f1_macro": 0.7111763719184582,
+      "f1_weighted": 0.7164249943888571,
+      "precision_macro": 0.7206002476037319,
+      "recall_macro": 0.7057843460054537,
+      "severe_error_rate": 0.011086474501108648,
+      "per_class": {
+        "Low": {
+          "precision": 0.7755102040816326,
+          "recall": 0.8444444444444444,
+          "f1": 0.8085106382978723,
+          "support": 180
+        },
+        "Medium": {
+          "precision": 0.6280487804878049,
+          "recall": 0.6280487804878049,
+          "f1": 0.6280487804878049,
+          "support": 164
+        },
+        "High": {
+          "precision": 0.7582417582417582,
+          "recall": 0.6448598130841121,
+          "f1": 0.696969696969697,
+          "support": 107
+        }
+      }
+    },
+    "SVM": {
+      "accuracy": 0.7605321507760532,
+      "f1_macro": 0.7599873916469662,
+      "f1_weighted": 0.7599152919962469,
+      "precision_macro": 0.7715617715617715,
+      "recall_macro": 0.7527028510160491,
+      "severe_error_rate": 0.0066518847006651885,
+      "per_class": {
+        "Low": {
+          "precision": 0.7897435897435897,
+          "recall": 0.8555555555555555,
+          "f1": 0.8213333333333334,
+          "support": 180
+        },
+        "Medium": {
+          "precision": 0.6787878787878788,
+          "recall": 0.6829268292682927,
+          "f1": 0.6808510638297872,
+          "support": 164
+        },
+        "High": {
+          "precision": 0.8461538461538461,
+          "recall": 0.719626168224299,
+          "f1": 0.7777777777777778,
+          "support": 107
+        }
+      }
+    },
+    "Random Forest": {
+      "accuracy": 0.7472283813747228,
+      "f1_macro": 0.7421860059572719,
+      "f1_weighted": 0.7453778006667484,
+      "precision_macro": 0.7451543114774829,
+      "recall_macro": 0.7405077290648295,
+      "severe_error_rate": 0.011086474501108648,
+      "per_class": {
+        "Low": {
+          "precision": 0.7979274611398963,
+          "recall": 0.8555555555555555,
+          "f1": 0.8257372654155496,
+          "support": 180
+        },
+        "Medium": {
+          "precision": 0.6751592356687898,
+          "recall": 0.6463414634146342,
+          "f1": 0.660436137071651,
+          "support": 164
+        },
+        "High": {
+          "precision": 0.7623762376237624,
+          "recall": 0.719626168224299,
+          "f1": 0.7403846153846154,
+          "support": 107
+        }
+      }
+    }
+  },
+  "best_model": "SVM",
+  "ablation": {
+    "Logistic Regression": {
+      "base_f1_macro": 0.6682686039380824,
+      "full_f1_macro": 0.705896531452087
+    },
+    "KNN": {
+      "base_f1_macro": 0.714102517201599,
+      "full_f1_macro": 0.7111763719184582
+    },
+    "SVM": {
+      "base_f1_macro": 0.7101774585913802,
+      "full_f1_macro": 0.7599873916469662
+    },
+    "Random Forest": {
+      "base_f1_macro": 0.6572479036875322,
+      "full_f1_macro": 0.7421860059572719
+    }
+  },
+  "feature_importance": {
+    "permutation": {
+      "content_type": 0.3055674452750444,
+      "follower_count": 0.15010861025370287,
+      "account_category": 0.11908522396402002,
+      "post_hour": 0.06453114123139322,
+      "hashtag_count": 0.015336098176007885,
+      "day_of_week": 0.01001723289050398,
+      "caption_length": 0.0008948402061963234
+    },
+    "rf_impurity": {
+      "follower_count": 0.2389570470321974,
+      "post_hour": 0.21615489611206445,
+      "content_type": 0.19544598188065848,
+      "account_category": 0.12484444324387235,
+      "caption_length": 0.0904875944446022,
+      "day_of_week": 0.0688470841036176,
+      "hashtag_count": 0.06526295318298747
+    }
+  },
+  "complexity": {
+    "Dummy": {
+      "fit_time_s": 0.015437813999824357,
+      "predict_time_total_s": 0.007654819999970641,
+      "predict_us_per_sample": 16.972993348050203,
+      "model_size_kb": 4.279296875,
+      "peak_mem_kb": 416.9619140625
+    },
+    "Logistic Regression": {
+      "fit_time_s": 0.024307653000050777,
+      "predict_time_total_s": 0.007273037000004479,
+      "predict_us_per_sample": 16.126467849233876,
+      "model_size_kb": 5.1611328125,
+      "peak_mem_kb": 418.103515625
+    },
+    "KNN": {
+      "fit_time_s": 0.015455623999969248,
+      "predict_time_total_s": 0.010775048000141396,
+      "predict_us_per_sample": 23.891458980357864,
+      "model_size_kb": 193.560546875,
+      "peak_mem_kb": 419.6494140625
+    },
+    "SVM": {
+      "fit_time_s": 0.041723996999962765,
+      "predict_time_total_s": 0.020154474000037226,
+      "predict_us_per_sample": 44.68841241693398,
+      "model_size_kb": 133.83203125,
+      "peak_mem_kb": 417.330078125,
+      "n_support_vectors": 672
+    },
+    "Random Forest": {
+      "fit_time_s": 0.20595965699999397,
+      "predict_time_total_s": 0.01146274200004882,
+      "predict_us_per_sample": 25.416279379265678,
+      "model_size_kb": 3149.5966796875,
+      "peak_mem_kb": 564.294921875,
+      "n_tree_nodes": 36116
+    }
+  },
+  "scaling": {
+    "sizes": [
+      500,
+      1000,
+      2000,
+      4000,
+      8000,
+      16000
+    ],
+    "Dummy": {
+      "fit_times": [
+        0.009246728999869447,
+        0.009263477000104103,
+        0.009931449000077919,
+        0.011578135000036127,
+        0.015305395999803295,
+        0.021537501000011616
+      ],
+      "predict_times": [
+        0.004714209999974628,
+        0.004563337000035972,
+        0.0048006380000060744,
+        0.004573359999994864,
+        0.004678433999970366,
+        0.004788700000062818
+      ],
+      "sizes_kb": [
+        4.279296875,
+        4.279296875,
+        4.279296875,
+        4.279296875,
+        4.279296875,
+        4.279296875
+      ],
+      "skipped_sizes": [],
+      "fit_exponent": 0.24267857150877414,
+      "predict_exponent": 0.004312228373581295
+    },
+    "Logistic Regression": {
+      "fit_times": [
+        0.013393896000025052,
+        0.01855328300007386,
+        0.021241386000156126,
+        0.03037638299997525,
+        0.052734147999899506,
+        0.08036732999994456
+      ],
+      "predict_times": [
+        0.004758775000027526,
+        0.004855052000038995,
+        0.005250019999948563,
+        0.004895292999890444,
+        0.00496245799990902,
+        0.004825987000003806
+      ],
+      "sizes_kb": [
+        5.1611328125,
+        5.1611328125,
+        5.1611328125,
+        5.1611328125,
+        5.1611328125,
+        5.1611328125
+      ],
+      "skipped_sizes": [],
+      "fit_exponent": 0.5132122446012637,
+      "predict_exponent": 0.002712732954004898
+    },
+    "KNN": {
+      "fit_times": [
+        0.009425876000022981,
+        0.011119367999981478,
+        0.012345778999815593,
+        0.0137768980000601,
+        0.017409381000106805,
+        0.026690481000059663
+      ],
+      "predict_times": [
+        0.008670682000001761,
+        0.010305515000027299,
+        0.012811953999971593,
+        0.01829565499997443,
+        0.027225914999917222,
+        0.04652884200004337
+      ],
+      "sizes_kb": [
+        94.373046875,
+        184.216796875,
+        363.904296875,
+        723.279296875,
+        1442.0380859375,
+        2879.5380859375
+      ],
+      "skipped_sizes": [],
+      "fit_exponent": 0.2744782016146511,
+      "predict_exponent": 0.4810926243893676
+    },
+    "SVM": {
+      "fit_times": [
+        0.013956719000134399,
+        0.02730480200011698,
+        0.07849168500001724,
+        0.19863721000001533,
+        0.7653356180001083,
+        2.94753032299991
+      ],
+      "predict_times": [
+        0.015200795000055223,
+        0.025496662000023207,
+        0.04044425200004298,
+        0.07207874100004119,
+        0.1404495770000267,
+        0.24435843300011584
+      ],
+      "sizes_kb": [
+        66.6484375,
+        124.8359375,
+        217.859375,
+        403.140625,
+        727.95703125,
+        1341.6142578125
+      ],
+      "skipped_sizes": [],
+      "fit_exponent": 1.5536610595616485,
+      "predict_exponent": 0.807215890237309
+    },
+    "Random Forest": {
+      "fit_times": [
+        0.1234760689999348,
+        0.1693335070001467,
+        0.2696689619999688,
+        0.49460077199978514,
+        0.9874065510000491,
+        2.044248628000105
+      ],
+      "predict_times": [
+        0.011980957000105263,
+        0.012945748999982243,
+        0.014082662999953754,
+        0.015281262999906176,
+        0.01657319700007065,
+        0.018501438999919628
+      ],
+      "sizes_kb": [
+        1530.228515625,
+        2900.6865234375,
+        5121.5224609375,
+        9926.78515625,
+        18372.37890625,
+        34019.7265625
+      ],
+      "skipped_sizes": [],
+      "fit_exponent": 0.8215069077840229,
+      "predict_exponent": 0.12346959312204285
+    }
+  },
+  "demo_predictions": [
+    {
+      "content_type": "Video",
+      "time_posted": "20:15",
+      "follower_count": 1200,
+      "day_of_week": "Saturday",
+      "hashtag_count": 9,
+      "caption_length": 140,
+      "account_category": "Entertainment",
+      "engagement_level": "High",
+      "probabilities": null
+    },
+    {
+      "content_type": "Image",
+      "time_posted": "12:30",
+      "follower_count": 8500,
+      "day_of_week": "Sunday",
+      "hashtag_count": 8,
+      "caption_length": 220,
+      "account_category": "Food",
+      "engagement_level": "Medium",
+      "probabilities": null
+    },
+    {
+      "content_type": "Carousel",
+      "time_posted": "18:45",
+      "follower_count": 45000,
+      "day_of_week": "Friday",
+      "hashtag_count": 12,
+      "caption_length": 480,
+      "account_category": "Travel",
+      "engagement_level": "High",
+      "probabilities": null
+    },
+    {
+      "content_type": "Text",
+      "time_posted": "09:00",
+      "follower_count": 3000,
+      "day_of_week": "Wednesday",
+      "hashtag_count": 2,
+      "caption_length": 650,
+      "account_category": "Tech",
+      "engagement_level": "Low",
+      "probabilities": null
+    },
+    {
+      "content_type": "Text",
+      "time_posted": "03:20",
+      "follower_count": 250000,
+      "day_of_week": "Monday",
+      "hashtag_count": 25,
+      "caption_length": 1500,
+      "account_category": "Fashion",
+      "engagement_level": "Low",
+      "probabilities": null
+    }
+  ]
+}
