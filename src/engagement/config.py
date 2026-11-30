@@ -104,6 +104,29 @@ FAST_MODEL_GRIDS = {
     "Random Forest": {"n_estimators": [100], "max_depth": [None, 8], "min_samples_leaf": [3]},
 }
 
+# Feature analysis.
+PERMUTATION_REPEATS = 10
+FOREST_MODEL = "Random Forest"
+FEATURE_LABELS = {
+    "content_type": "Content type",
+    "post_hour": "Posting hour",
+    "follower_count": "Follower count",
+    "day_of_week": "Day of week",
+    "hashtag_count": "Hashtag count",
+    "caption_length": "Caption length",
+    "account_category": "Account category",
+}
+
+# Time and space measurements and the scaling experiment.
+MEASUREMENT_REPEATS = 5
+SCALING_SIZES = [500, 1000, 2000, 4000, 8000, 16000]
+FAST_SCALING_SIZES = [500, 1000, 2000]
+SCALING_TEST_SIZE = 1000
+SCALING_FIT_REPEATS = 3
+SCALING_FIT_BUDGET_S = 60.0
+SCALING_TRAIN_SEED = 7
+SCALING_TEST_SEED = 11
+
 DEFAULT_DATA_PATH = Path("data") / "social_media_engagement_dataset.xlsx"
 RAW_SHEET = "dataset_raw"
 MAX_COLUMN_WIDTH = 60
@@ -122,6 +145,41 @@ SURFACE_COLOR = "#ffffff"
 GRID_COLOR = "#e7e7e7"
 # Two categorical colors for side-by-side comparisons.
 COMPARISON_COLORS = ["#257de0", "#f47230"]
+
+# Style of every model in line charts; the baseline stays gray.
+MODEL_COLORS = {
+    "Dummy": "#9c9c9c",
+    "Logistic Regression": "#257de0",
+    "KNN": "#f47230",
+    "SVM": "#00b894",
+    "Random Forest": "#f2a600",
+}
+MODEL_MARKERS = {
+    "Dummy": "x",
+    "Logistic Regression": "o",
+    "KNN": "s",
+    "SVM": "^",
+    "Random Forest": "D",
+}
+
+# n samples, d features, k classes, K neighbors, T trees, m features per split,
+# n_sv support vectors, I optimizer iterations.
+THEORY_COLUMNS = ["model", "training_time", "prediction_time", "model_space", "data_structures"]
+THEORETICAL_COMPLEXITY = [
+    ("Dummy", "O(n)", "O(1)", "O(k)", "Class count array"),
+    ("Logistic Regression", "O(I n d k)", "O(d k)", "O(d k)",
+     "Dense d x k weight matrix and bias vector"),
+    ("KNN", "O(1), keeps the O(n d) data", "O(n d) + O(n) selection", "O(n d)",
+     "Stored training matrix and distance vector"),
+    ("SVM", "O(n^2 d) to O(n^3 d)", "O(n_sv d)", "O(n_sv d)",
+     "Support vector matrix, dual coefficients, kernel cache"),
+    ("Random Forest", "O(T m n log n)", "O(T depth), about O(T log n)",
+     "O(T nodes), at most O(T n)", "Node arrays of binary decision trees"),
+    ("Preprocessing", "O(n d)", "O(d)", "O(d)",
+     "Imputer and scaler statistics, one-hot category lists"),
+    ("GridSearchCV", "(combinations x folds) fits", "that of the best model",
+     "that of the best model", "Parameter grid and table of fold scores"),
+]
 
 GENERATION_PARAMS = {
     "account_category_probs": {

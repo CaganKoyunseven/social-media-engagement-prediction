@@ -1,4 +1,4 @@
-"""Test-set evaluation, model comparison and the feature set ablation."""
+"""Test-set evaluation, model comparison, feature importance and ablation."""
 
 from pathlib import Path
 
@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 from sklearn.base import clone
+from sklearn.inspection import permutation_importance
 from sklearn.metrics import (
     accuracy_score,
     confusion_matrix,
@@ -19,7 +20,12 @@ from engagement.config import (
     BASELINE_MODEL,
     CLASS_ORDER,
     COMPARISON_COLORS,
+    CV_SCORING,
+    FEATURE_LABELS,
+    FEATURE_SETS,
     FIGURES_DIR,
+    PERMUTATION_REPEATS,
+    SEED,
     SEQUENTIAL_COLORS,
 )
 from engagement.eda import finalize_figure, new_figure
@@ -233,3 +239,88 @@ def plot_ablation(
     return _plot_paired_bars(
         table, "Effect of the extra features", "Test macro F1", path
     )
+
+
+def _impurity_by_feature(forest: Pipeline) -> dict[str, float]:
+    """Impurity importance of the encoded columns, added up per raw feature."""
+    model = forest.named_steps["model"]
+    if not hasattr(model, "feature_importances_"):
+        raise ValueError("impurity importance needs a fitted tree ensemble")
+    encoded = forest.named_steps["preprocess"].get_feature_names_out()
+    totals = dict.fromkeys(FEATURE_SETS["full"], 0.0)
+    for name, value in zip(encoded, model.feature_importances_, strict=True):
+        # The two cyclical columns are named after the hour, not after "post_hour".
+        raw = "post_hour" if name.startswith("hour_") else next(
+            feature for feature in totals if name == feature or name.startswith(f"{feature}_")
+        )
+        totals[raw] += float(value)
+    return totals
+
+
+def _sorted_scores(scores: dict[str, float]) -> dict[str, float]:
+    return dict(sorted(scores.items(), key=lambda item: item[1], reverse=True))
+
+
+def compute_feature_importance(
+    best: Pipeline,
+    forest: Pipeline,
+    x_test: pd.DataFrame,
+    y_test: pd.Series,
+    n_repeats: int = PERMUTATION_REPEATS,
+) -> dict[str, dict[str, float]]:
+    """Importance of the seven raw features, measured in two ways.
+
+    Args:
+        best: fitted pipeline whose test macro F1 is measured while one feature is shuffled.
+        forest: fitted random forest pipeline that provides the impurity importance.
+        x_test: test features.
+        y_test: test labels.
+        n_repeats: number of shuffles per feature.
+
+    Raises:
+        ValueError: if `forest` has no impurity importance.
+    """
+    impurity = _impurity_by_feature(forest)
+    permuted = permutation_importance(
+        best, x_test, y_test, scoring=CV_SCORING, n_repeats=n_repeats, random_state=SEED
+    )
+    permutation = {
+        name: float(value)
+        for name, value in zip(x_test.columns, permuted.importances_mean, strict=True)
+    }
+    return {
+        "permutation": _sorted_scores(permutation),
+        "rf_impurity": _sorted_scores(impurity),
+    }
+
+
+def feature_importance_table(importance: dict[str, dict[str, float]]) -> pd.DataFrame:
+    """One row per feature, ordered by permutation importance."""
+    rows = [
+        {"feature": name, "permutation": value, "rf_impurity": importance["rf_impurity"][name]}
+        for name, value in importance["permutation"].items()
+    ]
+    return pd.DataFrame(rows)
+
+
+def plot_feature_importance(
+    importance: dict[str, dict[str, float]],
+    path: Path | str = FIGURES_DIR / "feature_importance.png",
+) -> Path:
+    """Permutation and impurity importance side by side, with one panel per measure."""
+    table = feature_importance_table(importance).iloc[::-1]
+    labels = [FEATURE_LABELS[name] for name in table["feature"]]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
+    fig.suptitle("Feature importance")
+    panels = [
+        ("permutation", "Best model: drop in test macro F1 when shuffled"),
+        ("rf_impurity", "Random forest: share of impurity reduction"),
+    ]
+    for ax, (column, title), color in zip(axes, panels, COMPARISON_COLORS, strict=True):
+        bars = ax.barh(labels, table[column], height=0.6, color=color)
+        ax.bar_label(bars, fmt="%.3f", padding=3, fontsize=8)
+        ax.set_title(title, fontsize=10)
+        ax.set_xlabel("Importance")
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.margins(x=0.18)
+    return finalize_figure(fig, path)

@@ -5,15 +5,18 @@ import numpy as np
 import pytest
 
 from engagement.cleaning import clean_dataset
-from engagement.config import CLASS_ORDER, SEED
+from engagement.config import CLASS_ORDER, FEATURE_SETS, SEED
 from engagement.data import generate_dataset
 from engagement.evaluation import (
     ablation_table,
     classification_report_table,
+    compute_feature_importance,
     evaluate_models,
+    feature_importance_table,
     metrics_table,
     plot_ablation,
     plot_confusion_matrices,
+    plot_feature_importance,
     plot_model_comparison,
     run_ablation,
     select_best_model,
@@ -145,3 +148,44 @@ def test_confusion_matrices_work_for_a_single_model(models, split, tmp_path):
 def test_evaluation_needs_models(split):
     with pytest.raises(ValueError, match="at least one model"):
         evaluate_models({}, split[1], split[3])
+
+
+@pytest.fixture(scope="module")
+def importance(split):
+    x_train, x_test, y_train, y_test = split
+    configs = get_model_configs(fast=True)
+    names = ["Logistic Regression", "Random Forest"]
+    fitted = tune_models(x_train, y_train, {name: configs[name] for name in names}, n_jobs=1)
+    best, forest = (fitted[name].estimator for name in names)
+    return compute_feature_importance(best, forest, x_test, y_test, n_repeats=3)
+
+
+def test_importance_is_reported_per_raw_feature(importance):
+    assert list(importance) == ["permutation", "rf_impurity"]
+    for scores in importance.values():
+        assert sorted(scores) == sorted(FEATURE_SETS["full"])
+        assert list(scores.values()) == sorted(scores.values(), reverse=True)
+
+
+def test_impurity_importance_of_encoded_columns_is_added_up(importance):
+    assert sum(importance["rf_impurity"].values()) == pytest.approx(1.0)
+    assert importance["rf_impurity"]["content_type"] > 0
+    assert importance["rf_impurity"]["post_hour"] > 0
+
+
+def test_permutation_importance_finds_an_informative_feature(importance):
+    assert importance["permutation"]["content_type"] > 0
+
+
+def test_importance_needs_a_tree_ensemble(models, split):
+    linear = models["Logistic Regression"]
+    with pytest.raises(ValueError, match="impurity"):
+        compute_feature_importance(linear, linear, split[1], split[3], n_repeats=1)
+
+
+def test_importance_table_and_figure(importance, tmp_path):
+    table = feature_importance_table(importance)
+    assert list(table.columns) == ["feature", "permutation", "rf_impurity"]
+    assert len(table) == len(FEATURE_SETS["full"])
+    assert plot_feature_importance(importance, tmp_path / "importance.png").stat().st_size > 1000
+    assert not plt.get_fignums()
